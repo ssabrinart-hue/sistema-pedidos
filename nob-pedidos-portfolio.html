@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nob – Pedidos</title>
+<style>
+:root{--bg:#f3f6fa;--card:#fff;--tx:#1b2430;--mut:#667386;--bd:#d9e0e8;--ac:#1f5fa8;--acx:#fff;--col:#e8edf3;--ok:#1d7a47;--okb:#dff3e7;--bad:#b3392b;--badb:#fbe3df;--wn:#8a5a00;--wnb:#fff0cc;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1520;--card:#18222f;--tx:#e6ecf3;--mut:#93a1b3;--bd:#2a3748;--ac:#5aa2ee;--acx:#06121f;--col:#131c28;--ok:#6fd49a;--okb:#14382a;--bad:#ff9b8d;--badb:#432019;--wn:#f2c25c;--wnb:#3d3010;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1520;--card:#18222f;--tx:#e6ecf3;--mut:#93a1b3;--bd:#2a3748;--ac:#5aa2ee;--acx:#06121f;--col:#131c28;--ok:#6fd49a;--okb:#14382a;--bad:#ff9b8d;--badb:#432019;--wn:#f2c25c;--wnb:#3d3010;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:14px 16px}
+h1{font-size:20px;margin:0;flex:1 1 auto}
+h1 small{display:block;font-size:12px;font-weight:400;color:var(--mut)}
+h1 small.warn{color:var(--wn);font-weight:600}
+input,select,textarea,button{font:inherit;color:var(--tx)}
+input,select,textarea{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:8px 10px;width:100%}
+#q{width:220px}
+button{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:7px 11px;cursor:pointer}
+button.pri{background:var(--ac);color:var(--acx);border-color:var(--ac);font-weight:600}
+button.big{padding:10px 16px}
+.tabs{display:flex;gap:6px}.tabs button.on{background:var(--ac);color:var(--acx);border-color:var(--ac);font-weight:600}
+#board{display:flex;gap:12px;overflow-x:auto;padding:4px 16px 24px;align-items:flex-start}
+#board.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));overflow:visible;align-items:start}
+.tgrow{grid-column:1/-1}
+.col{background:var(--col);border-radius:12px;min-width:265px;width:265px;flex:0 0 auto;padding:10px}
+.col.over{outline:2px dashed var(--ac)}
+.col h3{margin:0 0 8px;font-size:14px;display:flex;justify-content:space-between}
+.col h3 span{color:var(--mut);font-weight:400}
+.cards{display:flex;flex-direction:column;gap:8px;min-height:40px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:5px}
+.card[draggable="true"]{cursor:grab}
+.card.dim{opacity:.6}
+.sub{font-size:13px;color:var(--mut)}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tag{font-size:12px;border-radius:6px;padding:1px 7px;background:var(--col);color:var(--mut)}
+.tag.ok{background:var(--okb);color:var(--ok)}.tag.bad{background:var(--badb);color:var(--bad)}.tag.wn{background:var(--wnb);color:var(--wn);font-weight:600}
+.qty{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut)}
+.qty button{width:28px;height:28px;padding:0;font-size:16px;line-height:1}
+.qty input{width:54px;text-align:center;padding:3px 4px;font-size:14px;font-weight:600}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:3px}
+.acts button{font-size:12.5px;padding:4px 9px}
+.empty{color:var(--mut);font-size:13px;margin:6px 2px}
+#welcome{margin:0 16px 12px;padding:14px;border:1px dashed var(--bd);border-radius:12px;color:var(--mut)}
+dialog{border:1px solid var(--bd);border-radius:14px;background:var(--bg);color:var(--tx);width:min(560px,94vw);padding:0}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+.dh{padding:14px 18px;font-weight:700;font-size:17px;border-bottom:1px solid var(--bd)}
+.db{padding:14px 18px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.db label{font-size:12.5px;color:var(--mut);display:flex;flex-direction:column;gap:3px}
+.db .full{grid-column:1/-1}
+.db label.chk{flex-direction:row;align-items:center;gap:8px;color:var(--tx);font-size:14px}
+.db label.chk input{width:auto}
+.df{display:flex;gap:8px;padding:12px 18px;border-top:1px solid var(--bd);align-items:center;flex-wrap:wrap}
+.df .sp{flex:1}
+#tot{font-weight:700}
+textarea{min-height:80px;resize:vertical}
+#msgbox{width:100%;min-height:190px;margin:14px 0}
+a.btn{display:inline-block;text-decoration:none;background:var(--ok);color:#fff;border-radius:8px;padding:7px 11px}
+@media(max-width:520px){.db{grid-template-columns:1fr}#q{width:100%}}
+#dlg.wide{width:min(980px,96vw)}.rp table{width:100%;border-collapse:collapse;font-size:12.5px}.rp th,.rp td{border-bottom:1px solid var(--bd);padding:5px 6px;text-align:left;vertical-align:top}.rp h4{margin:14px 0 6px}.rp .late{color:var(--bad);font-weight:700}
+@media print{body>*:not(dialog){display:none!important}#dlg{position:static!important;width:100%!important;border:0;color:#000;background:#fff}#dlg .df{display:none!important}.rp{max-height:none!important;overflow:visible!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Pedidos Nob <span style="font-size:12px;font-weight:600;background:#f4c430;color:#3a2e00;border-radius:6px;padding:2px 7px;vertical-align:middle">v2</span><small id="st">Carregando…</small></h1>
+  <div class="tabs"><button class="on" data-v="vendas">Pedidos</button><button data-v="prod">Produção</button></div>
+  <input id="q" type="search" placeholder="Buscar cliente ou produto">
+  <button id="rep">Relatório</button>
+  <button class="pri big" id="new">+ Novo pedido</button>
+</header>
+<div id="welcome" hidden>Clique em <b>Novo pedido</b> para registrar produtos, tamanhos e quantidades. O pedido vai para a aba <b>Produção</b>, onde a equipe avança cada etapa: encaixe, corte, marcação, silk, costura, acabamento e pronto.</div>
+<main id="board" class="list"></main>
+<dialog id="dlg"></dialog>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+/* ===== CONFIGURAÇÃO DO FIREBASE: cole aqui os dados do seu projeto ===== */
+const FIREBASE_CONFIG={
+  apiKey:"",
+  authDomain:"",
+  projectId:"",
+  storageBucket:"",
+  messagingSenderId:"",
+  appId:""
+};
+/* ======================================================================= */
+</script>
+<script>
+const PROD=["Encaixe","Corte","Marcação","Silk","Costura","Acabamento","Pronto"];
+const stage=o=>o.prod==="Pronto para enviar"?"Pronto":(o.prod||"Encaixe");
+const FIELDS=[["cliente","Cliente *","text"],["whats","WhatsApp","tel"],["produto","Produto *","text","full"],["tam","Tamanho","text"],["cor","Cor","text"],["qtd","Quantidade","number"],["valor","Valor unitário (R$)","number"],["frete","Frete (R$)","number"],["prazo","Prazo de entrega","date"]];
+let orders=[],q="",coll=null,dbDoc=null,view="vendas",showEnv=false,timer=null,cur=null,drag=null;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const brl=n=>(+n||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const total=o=>(+o.qtd||1)*(+o.valor||0)+(+o.frete||0);
+const fmtd=d=>d?d.split("-").reverse().slice(0,2).join("/"):"";
+function today(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function setSt(t,w){const e=$("#st");e.textContent=t;e.classList.toggle("warn",!!w)}
+const st=o=>o.etapa==="Em produção"?"prod":(o.etapa==="Enviado"||o.etapa==="Entregue")?"env":"novo";
+const late=o=>st(o)!=="env"&&o.prazo&&o.prazo<today();
+const match=o=>{const f=q.trim().toLowerCase();return !f||(o.cliente+" "+o.produto+" "+(o.whats||"")).toLowerCase().includes(f)};
+
+const qtyBox=o=>`<div class="qty"><span>Qtd</span><button data-a="qm" title="Diminuir">−</button><input type="number" min="1" step="1" inputmode="numeric" data-a="qi" value="${+o.qtd||1}"><button data-a="qp" title="Aumentar">+</button></div>`;
+function badge(o){const s=st(o);
+  return s==="env"?'<span class="tag ok">Enviado</span>':s==="prod"?`<span class="tag ${stage(o)==="Pronto"?"ok":""}">Produção: ${esc(stage(o))}</span>`:'<span class="tag wn">Aguardando liberação</span>'}
+function card(o){const s=st(o);
+  return `<article class="card ${s==="env"?"dim":""}" data-id="${o.id}">
+    <b>${esc(o.cliente)}</b>
+    <div class="sub">${+o.qtd||1}x ${esc(o.produto)}${o.tam?" · Tam. "+esc(o.tam):""}${o.cor?" · "+esc(o.cor):""}</div>
+    ${qtyBox(o)}
+    <div class="row">${+o.valor?`<strong>${brl(total(o))}</strong>`:""}${o.pers?'<span class="tag">Personalizado</span>':""}${badge(o)}</div>
+    ${o.prazo?`<div class="row"><span class="sub">Prazo: ${fmtd(o.prazo)}</span>${late(o)?'<span class="tag bad">Prazo vencido</span>':""}</div>`:""}
+    <div class="acts"><button data-a="msg">WhatsApp</button><button data-a="edit">Editar</button>${s==="novo"?'<button data-a="rel">Enviar p/ produção</button>':""}</div>
+  </article>`}
+function prodCard(o){const i=PROD.indexOf(stage(o));
+  return `<article class="card" draggable="true" data-id="${o.id}">
+    <b>${esc(o.cliente)}</b>
+    <div class="sub">${+o.qtd||1}x ${esc(o.produto)}${o.tam?" · Tam. "+esc(o.tam):""}${o.cor?" · "+esc(o.cor):""}</div>
+    ${qtyBox(o)}
+    <div class="row">${o.pers?'<span class="tag wn">Personalizado</span>':""}${o.prazo?`<span class="tag ${late(o)?"bad":""}">Prazo: ${fmtd(o.prazo)}</span>`:""}</div>
+    ${days(o)!=null?`<div class="sub">⏱ ${dTxt(days(o))} nesta etapa (desde ${fmtd(o.hist[o.hist.length-1].d)})</div>`:""}
+    ${o.prodObs?`<div class="sub">${esc(o.prodObs)}</div>`:""}
+    <div class="acts"><button data-a="edit">Detalhes</button>${i<PROD.length-1?'<button data-a="pnext">'+PROD[i+1]+' →</button>':'<button data-a="ship">Enviado ✓</button>'}</div>
+  </article>`}
+
+function render(){
+  document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.v===view));
+  $("#board").classList.toggle("list",view==="vendas");
+  $("#new").style.display=view==="vendas"?"":"none";
+  if(view==="vendas")renderList();else renderProd();
+}
+function renderList(){
+  const all=orders.filter(match).sort((a,b)=>b.id.localeCompare(a.id));
+  const open=all.filter(o=>st(o)!=="env"),env=all.filter(o=>st(o)==="env");
+  let h=open.map(card).join("");
+  if(env.length){h+=`<div class="tgrow"><button data-a="tg">${showEnv?"Ocultar":"Mostrar"} enviados (${env.length})</button></div>`;if(showEnv)h+=env.map(card).join("")}
+  $("#board").innerHTML=h||(orders.length?'<p class="empty">Nada encontrado.</p>':"");
+  $("#welcome").hidden=orders.length>0;
+}
+function renderProd(){
+  const list=orders.filter(o=>st(o)==="prod"&&match(o)).sort((a,b)=>(a.prazo||"9")>(b.prazo||"9")?1:-1);
+  $("#board").innerHTML=PROD.map((s,i)=>{const it=list.filter(o=>stage(o)===s);
+    return `<section class="col" data-i="${i}"><h3>${s}<span>${it.length}</span></h3><div class="cards">${it.map(prodCard).join("")||'<p class="empty">Nada aqui</p>'}</div></section>`}).join("");
+  $("#welcome").hidden=true;
+}
+function setProd(o,i){if(i<0||i>=PROD.length||stage(o)===PROD[i])return;o.prod=PROD[i];enter(o,PROD[i]);render();save(o)}
+
+/* salvar */
+function save(o){
+  setSt("Salvando…");
+  if(!coll){clearTimeout(timer);timer=setTimeout(persistLocal,300);return}
+  coll.doc(o.id).set(JSON.parse(JSON.stringify(o))).then(()=>setSt("Salvo e compartilhado com a equipe")).catch(()=>setSt("Não foi possível salvar. Tente de novo.",1));
+}
+function persistLocal(){try{localStorage.setItem("nob-orders",JSON.stringify(orders));setSt("Salvo só neste navegador: a produção não verá estes pedidos",1)}catch(e){setSt("Não foi possível salvar",1)}}
+function removeOrder(id){if(!coll){persistLocal();return}coll.doc(id).delete().catch(()=>setSt("Não foi possível excluir",1))}
+async function init(){
+  render();
+  if(FIREBASE_CONFIG.apiKey&&window.firebase){
+    try{
+      firebase.initializeApp(FIREBASE_CONFIG);
+      coll=firebase.firestore().collection("pedidos");
+      let old=[];
+      try{old=JSON.parse(localStorage.getItem("nob-orders")||"[]")}catch(e){}
+      coll.onSnapshot(snap=>{orders=snap.docs.map(d=>({...d.data(),id:d.id}));ensureHist();render();setSt("Compartilhado com a equipe (tempo real)")},()=>setSt("Erro ao carregar os pedidos",1));
+      if(old.length){try{for(const o of old)await coll.doc(o.id).set(JSON.parse(JSON.stringify(o)));localStorage.removeItem("nob-orders")}catch(e){}}
+      return;
+    }catch(e){coll=null}
+  }
+  try{
+    const c=window.claude;
+    if(c){
+      const r=await Promise.race([Promise.all([c.use("user"),c.use("db")]),new Promise(x=>setTimeout(()=>x([null,null]),10000))]);
+      if(r[0]&&r[1]){
+        const id=await r[0].id();
+        dbDoc=r[1].collection("data/users/"+id).doc("orders");
+        coll=r[1].collection("pedidos");
+        let old=[];
+        try{const s=await dbDoc.get();if(s.exists)old=s.data().list||[]}catch(e){}
+        try{old=old.concat(JSON.parse(localStorage.getItem("nob-orders")||"[]"))}catch(e){}
+        coll.onSnapshot(snap=>{orders=snap.docs.map(d=>({...d.data(),id:d.id}));ensureHist();render();setSt("Compartilhado com a equipe")},()=>setSt("Erro ao carregar os pedidos",1));
+        if(old.length){try{for(const o of old)await coll.doc(o.id).set(JSON.parse(JSON.stringify(o)));await dbDoc.set({list:[]});localStorage.removeItem("nob-orders")}catch(e){}}
+        return;
+      }
+    }
+  }catch(e){coll=null}
+  try{orders=JSON.parse(localStorage.getItem("nob-orders")||"[]")}catch(e){orders=[]}
+  ensureHist();
+  render();setSt("Salvo só neste navegador: a produção não verá estes pedidos",1);
+}
+
+/* formulário */
+function openForm(o){$("#dlg").className="";
+  const isNew=!o;cur=o?{...o}:{id:Date.now().toString(36),etapa:"Novo",qtd:1,pers:false,prod:"Encaixe"};
+  cur.lib=isNew||st(cur)!=="novo";
+  const v=k=>esc(cur[k]??"");
+  $("#dlg").innerHTML=`<div class="dh">${isNew?"Novo pedido":"Editar pedido"}</div>
+  <div class="db">
+    ${FIELDS.map(([k,l,t,c])=>`<label class="${c||""}">${l}<input data-k="${k}" type="${t}" ${k==="qtd"?'min="1" step="1" inputmode="numeric"':t==="number"?'min="0" step="0.01" inputmode="decimal"':""} value="${v(k)}"></label>`).join("")}
+    <label>Etapa da produção<select data-k="prod">${PROD.map(s=>`<option ${s===stage(cur)?"selected":""}>${s}</option>`).join("")}</select></label>
+    <label class="chk"><input type="checkbox" data-k="pers" ${cur.pers?"checked":""}>Produto personalizado</label>
+    <label class="chk full"><input type="checkbox" data-k="lib" ${cur.lib?"checked":""}>Enviar para a produção</label>
+    <label class="full">Instruções para produção (arte, cores, posição do silk…)<textarea data-k="prodObs">${v("prodObs")}</textarea></label>
+    <label class="full">Observações<textarea data-k="obs">${v("obs")}</textarea></label>
+    ${histBlock(cur)}
+  </div>
+  <div class="df"><span id="tot"></span><span class="sp"></span>
+    ${isNew?"":'<button id="del">Excluir</button>'}<button id="cx">Cancelar</button><button class="pri" id="ok">Salvar</button></div>`;
+  const dlg=$("#dlg");dlg.showModal();updTot();
+  dlg.oninput=updTot;
+  $("#cx").onclick=()=>dlg.close();
+  $("#ok").onclick=()=>{readForm();if(!cur.cliente||!cur.produto){setSt("Preencha cliente e produto",1);return}
+    const s=st(cur);if(cur.lib&&s==="novo")cur.etapa="Em produção";else if(!cur.lib&&s==="prod")cur.etapa="Novo";
+    if(st(cur)==="prod")enter(cur,stage(cur));else if(st(cur)==="env")enter(cur,"Enviado");
+    delete cur.lib;
+    const i=orders.findIndex(x=>x.id===cur.id);if(i<0)orders.unshift(cur);else orders[i]=cur;
+    dlg.close();render();save(cur)};
+  const d=$("#del");if(d)d.onclick=()=>{if(d.dataset.s){orders=orders.filter(x=>x.id!==cur.id);dlg.close();render();removeOrder(cur.id)}else{d.dataset.s=1;d.textContent="Confirmar exclusão?"}};
+}
+function readForm(){document.querySelectorAll("#dlg [data-k]").forEach(e=>{cur[e.dataset.k]=e.type==="checkbox"?e.checked:e.value.trim()});cur.qtd=+cur.qtd||1}
+function updTot(){readForm();$("#tot").textContent=+cur.valor?"Total: "+brl(total(cur)):""}
+
+/* mensagem de confirmação */
+function openMsg(o){$("#dlg").className="";
+  const nome=(o.cliente||"").split(" ")[0];
+  const L=["Olá, "+nome+"! Segue o resumo do seu pedido na Nob Multisports:","",
+    "• "+(+o.qtd||1)+"x "+o.produto+(o.tam?" – Tam. "+o.tam:"")+(o.cor?" – "+o.cor:"")+(o.pers?" (personalizado)":"")];
+  if(+o.valor){L.push("• Produtos: "+brl((+o.qtd||1)*(+o.valor||0)));if(+o.frete)L.push("• Frete: "+brl(o.frete));L.push("• Total: "+brl(total(o)))}
+  if(o.prazo)L.push("• Prazo previsto: "+fmtd(o.prazo)+"/"+o.prazo.slice(0,4));
+  L.push("","Posso confirmar o pedido?");
+  const txt=L.join("\n");
+  let ph=(o.whats||"").replace(/\D/g,"");if(ph&&ph.length<=11)ph="55"+ph;
+  $("#dlg").innerHTML=`<div class="dh">Mensagem para ${esc(o.cliente)}</div>
+  <div style="padding:0 18px"><textarea id="msgbox">${esc(txt)}</textarea></div>
+  <div class="df"><span class="sp" id="cpd"></span><button id="cx">Fechar</button><button id="cp">Copiar</button>
+  ${ph?`<a class="btn" target="_blank" rel="noopener" id="wa" href="https://wa.me/${ph}?text=${encodeURIComponent(txt)}">Abrir no WhatsApp</a>`:""}</div>`;
+  $("#dlg").showModal();
+  $("#cx").onclick=()=>$("#dlg").close();
+  $("#cp").onclick=async()=>{const b=$("#msgbox");try{await navigator.clipboard.writeText(b.value)}catch(e){b.select();document.execCommand("copy")}$("#cpd").textContent="Copiado!"};
+  $("#wa")?.addEventListener("click",()=>$("#dlg").close());
+}
+
+/* histórico de etapas e relatório */
+const dayDiff=(a,b)=>Math.round((new Date(b+'T00:00')-new Date(a+'T00:00'))/864e5);
+const enter=(o,s)=>{const h=o.hist||[];if(h.length&&h[h.length-1].s===s)return;o.hist=h.concat({s,d:today()})};
+const days=o=>{const h=o.hist||[];return h.length?dayDiff(h[h.length-1].d,today()):null};
+const dTxt=n=>n==null?'—':n+(n===1?' dia':' dias');
+const migrated=new Set();
+function ensureHist(){orders.forEach(o=>{if(st(o)==='prod'&&!(o.hist&&o.hist.length)&&!migrated.has(o.id)){migrated.add(o.id);enter(o,stage(o));save(o)}})}
+const histBlock=o=>{const h=o.hist||[];return h.length?`<div class='full'><b>Histórico de etapas</b>${h.map((e,i)=>`<div class='sub'>${esc(e.s)} · entrou em ${fmtd(e.d)}${e.s==='Enviado'?'':' · '+dTxt(dayDiff(e.d,(h[i+1]||{d:today()}).d))+(i===h.length-1?' (até agora)':'')}</div>`).join('')}</div>`:''};
+function openReport(sel){
+  const dlg=$('#dlg');dlg.className='wide';
+  const ss=sel&&sel!=='Todas'?[sel]:PROD;
+  const items=orders.filter(o=>st(o)==='prod');
+  let txt='Relatório de produção - '+fmtd(today())+'\n',html='';
+  ss.forEach(s=>{
+    const r=items.filter(o=>stage(o)===s).sort((a,b)=>(a.prazo||'9')>(b.prazo||'9')?1:-1);
+    if(!r.length&&ss.length>1)return;
+    const hd=s+' - '+r.length+' pedidos, '+r.reduce((a,o)=>a+(+o.qtd||1),0)+' peças';
+    txt+='\n'+hd+'\n';
+    html+=`<h4>${esc(hd)}</h4><table><tr><th>Cliente</th><th>Produto</th><th>Tam.</th><th>Cor</th><th>Qtd</th><th>Prazo</th><th>Dias na etapa</th><th>Obs</th></tr>`+r.map(o=>{
+      txt+=[o.cliente,o.produto,o.tam||'',o.cor||'',+o.qtd||1,fmtd(o.prazo),dTxt(days(o)),o.obs||''].join('\t')+'\n';
+      return `<tr><td>${esc(o.cliente)}</td><td>${esc(o.produto)}</td><td>${esc(o.tam)}</td><td>${esc(o.cor)}</td><td>${+o.qtd||1}</td><td class='${late(o)?'late':''}'>${fmtd(o.prazo)}</td><td>${dTxt(days(o))}</td><td>${esc(o.obs)}</td></tr>`}).join('')+'</table>';
+  });
+  if(!html){html="<p class='empty'>Nenhum pedido nesta etapa.</p>";txt+='\nNenhum pedido.\n'}
+  dlg.innerHTML=`<div class='dh'>Relatório por etapa</div><div class='rp' style='padding:0 18px;overflow:auto;max-height:68vh'>${html}</div><div class='df'><select id='rsel' style='width:auto'>${['Todas',...PROD].map(s=>`<option ${s===(sel||'Todas')?'selected':''}>${s}</option>`).join('')}</select><span class='sp'></span><button id='cx'>Fechar</button><button id='cp'>Copiar</button><button class='pri' id='pr'>Imprimir</button></div>`;
+  if(!dlg.open)dlg.showModal();
+  $('#rsel').onchange=e=>openReport(e.target.value);
+  $('#cx').onclick=()=>dlg.close();
+  $('#pr').onclick=()=>window.print();
+  $('#cp').onclick=async()=>{try{await navigator.clipboard.writeText(txt)}catch(e){const t=document.createElement('textarea');t.value=txt;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove()}$('#cp').textContent='Copiado!'};
+}
+
+/* eventos */
+$("#new").onclick=()=>openForm();
+$("#rep").onclick=()=>openReport();
+$("#q").oninput=e=>{q=e.target.value;render()};
+document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b){view=b.dataset.v;render()}});
+$("#board").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-a]");if(!b)return;
+  const a=b.dataset.a;
+  if(a==="qi")return;
+  if(a==="tg"){showEnv=!showEnv;render();return}
+  const o=orders.find(x=>x.id===b.closest(".card").dataset.id);if(!o)return;
+  if(a==="edit")openForm(o);
+  else if(a==="msg")openMsg(o);
+  else if(a==="rel"){o.etapa="Em produção";o.prod=stage(o);enter(o,o.prod);render();save(o)}
+  else if(a==="qm"||a==="qp"){o.qtd=Math.max(1,(+o.qtd||1)+(a==="qp"?1:-1));render();save(o)}
+  else if(a==="pnext")setProd(o,PROD.indexOf(stage(o))+1);
+  else if(a==="ship"){o.etapa="Enviado";enter(o,"Enviado");render();save(o)}
+});
+$("#board").addEventListener("change",e=>{
+  const i=e.target.closest("input[data-a=qi]");if(!i)return;
+  const o=orders.find(x=>x.id===i.closest(".card").dataset.id);if(!o)return;
+  o.qtd=Math.max(1,Math.round(+i.value)||1);render();save(o)});
+$("#board").addEventListener("dragstart",e=>{const c=e.target.closest(".card");if(c){drag=c.dataset.id;e.dataTransfer.setData("text/plain",drag)}});
+$("#board").addEventListener("dragover",e=>{const c=e.target.closest(".col");if(c){e.preventDefault();document.querySelectorAll(".col.over").forEach(x=>x.classList.remove("over"));c.classList.add("over")}});
+$("#board").addEventListener("drop",e=>{const c=e.target.closest(".col");if(c&&drag){e.preventDefault();const o=orders.find(x=>x.id===drag);if(o)setProd(o,+c.dataset.i)}drag=null});
+$("#board").addEventListener("dragend",()=>document.querySelectorAll(".col.over").forEach(x=>x.classList.remove("over")));
+init();
+</script>
+</body>
+</html>
